@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora ISR México 2026</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:linear-gradient(
+        135deg,
+        #d9c7ff,
+        #efe7ff,
+        #f8f3ff
+    );
+}
+
+.contenedor{
+    width:100%;
+    max-width:700px;
+    background:#ffffff;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.main{
+    padding:40px;
+}
+
+h1{
+    text-align:center;
+    color:#4d3fb8;
+    margin-bottom:10px;
+}
+
+.subtitulo{
+    text-align:center;
+    color:#666;
+    margin-bottom:25px;
+}
+
+.tarjeta{
+    background:#f7f2ff;
+    padding:25px;
+    border-radius:20px;
+}
+
+label{
+    display:block;
+    margin:15px 0 5px;
+    color:#4d3fb8;
+    font-weight:600;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    background:#fff;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#6357c9;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#5144c0;
+}
+
+#resultado{
+    margin-top:20px;
+}
+
+.alerta{
+    background:#ffe8e8;
+    color:#b00020;
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.card-bruto,
+.card-isr,
+.card-neto{
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:15px;
+}
+
+.card-bruto{
+    background:#ede7ff;
+}
+
+.card-isr{
+    background:#f8e8ff;
+}
+
+.card-neto{
+    background:#e8f4ff;
+}
+
+.titulo-card{
+    margin-bottom:8px;
+    color:#4d3fb8;
+}
+
+.valor{
+    font-weight:bold;
+}
+
+.valor-bruto{
+    color:#3b2f99;
+    font-size:24px;
+}
+
+.valor-isr{
+    color:#7a2ca5;
+    font-size:24px;
+}
+
+.valor-neto{
+    color:#2d237d;
+    font-size:28px;
+}
+
+.periodo{
+    text-align:center;
+    margin-top:10px;
+    color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="main">
+
+        <h1>Calculadora ISR México 2026</h1>
+
+        <p class="subtitulo">
+            Cálculo de ISR para sueldo mensual y quincenal
+        </p>
+
+        <div class="tarjeta">
+
+            <label for="sueldo">
+                Sueldo
+            </label>
+
+            <input
+                type="number"
+                id="sueldo"
+                placeholder="Ingrese su sueldo"
+                max="10000000000000"
+            >
+
+            <label for="periodo">
+                Periodo
+            </label>
+
+            <select id="periodo">
+                <option value="mensual">Mensual</option>
+                <option value="quincenal">Quincenal</option>
+            </select>
+
+            <button onclick="calcularISR()">
+                Calcular ISR
+            </button>
+
+            <div id="resultado"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* TABLA MENSUAL 2026 */
+
+const tablaMensual = [
+
+{li:0.01, ls:844.59, cuota:0.00, tasa:1.92},
+{li:844.60, ls:7168.51, cuota:16.22, tasa:6.40},
+{li:7168.52, ls:12598.02, cuota:420.95, tasa:10.88},
+{li:12598.03, ls:14644.64, cuota:1011.68, tasa:16.00},
+{li:14644.65, ls:17533.64, cuota:1339.14, tasa:17.92},
+{li:17533.65, ls:35362.83, cuota:1856.84, tasa:21.36},
+{li:35362.84, ls:55736.68, cuota:5665.16, tasa:23.52},
+{li:55736.69, ls:106410.50, cuota:10457.09, tasa:30.00},
+{li:106410.51, ls:141880.66, cuota:25659.23, tasa:32.00},
+{li:141880.67, ls:425641.99, cuota:37009.69, tasa:34.00},
+{li:425642.00, ls:Infinity, cuota:133488.54, tasa:35.00}
+
+];
+
+function calcularISR(){
+
+    const sueldo =
+    parseFloat(
+        document.getElementById("sueldo").value
+    );
+
+    const periodo =
+    document.getElementById("periodo").value;
+
+    const resultado =
+    document.getElementById("resultado");
+
+    if(isNaN(sueldo) || sueldo <= 0){
+
+        resultado.innerHTML = `
+        <div class="alerta">
+            Ingrese un sueldo válido.
+        </div>
+        `;
+        return;
+    }
+
+    if(sueldo > 10000000000000){
+
+        resultado.innerHTML = `
+        <div class="alerta">
+            No se puede calcular una cantidad superior a
+            <br><br>
+            $10,000,000,000,000
+        </div>
+        `;
+        return;
+    }
+
+    /* Aproximación para quincenal */
+    let sueldoCalculo = sueldo;
+
+    if(periodo === "quincenal"){
+        sueldoCalculo = sueldo * 2;
+    }
+
+    let renglon = null;
+
+    for(let i = 0; i < tablaMensual.length; i++){
+
+        if(
+            sueldoCalculo >= tablaMensual[i].li &&
+            sueldoCalculo <= tablaMensual[i].ls
+        ){
+            renglon = tablaMensual[i];
+            break;
+        }
+    }
+
+    const excedente =
+    sueldoCalculo - renglon.li;
+
+    const isrMensual =
+    renglon.cuota +
+    (excedente * renglon.tasa / 100);
+
+    let isr;
+    let neto;
+
+    if(periodo === "mensual"){
+
+        isr = isrMensual;
+        neto = sueldo - isr;
+
+    }else{
+
+        isr = isrMensual / 2;
+        neto = sueldo - isr;
+
+    }
+
+    resultado.innerHTML = `
+
+    <div class="card-bruto">
+        <h3 class="titulo-card">
+            Sueldo Bruto
+        </h3>
+
+        <p class="valor valor-bruto">
+            $${sueldo.toLocaleString('es-MX',{
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+            })}
+        </p>
+    </div>
+
+    <div class="card-isr">
+        <h3 class="titulo-card">
+            ISR Retenido
+        </h3>
+
+        <p class="valor valor-isr">
+            $${isr.toLocaleString('es-MX',{
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+            })}
+        </p>
+    </div>
+
+    <div class="card-neto">
+        <h3 class="titulo-card">
+            Sueldo Neto
+        </h3>
+
+        <p class="valor valor-neto">
+            $${neto.toLocaleString('es-MX',{
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+            })}
+        </p>
+    </div>
+
+    <div class="periodo">
+        Periodo seleccionado: ${periodo}
+    </div>
+
+    `;
+}
+</script>
+
+</body>
+</html>
